@@ -964,6 +964,52 @@ def make_links(cfg, user):
     return links
 
 
+def verify_slowdns_dns(ns_domain, server_ip):
+    """Verify NS delegation and target A record via parent authoritative nameserver. Returns (ok, target_or_err)."""
+    if not shutil.which("dig"):
+        return True, ""
+    ns_domain = ns_domain.strip().rstrip(".")
+    parts = ns_domain.split(".")
+    parent_ns = []
+    for i in range(1, len(parts) - 1):
+        zone = ".".join(parts[i:])
+        try:
+            r = subprocess.run(["dig", "@1.1.1.1", "+short", "NS", zone], capture_output=True, text=True, timeout=6)
+            lines = [l.strip().rstrip(".") for l in r.stdout.splitlines() if l.strip()]
+            if lines:
+                parent_ns = lines
+                break
+        except Exception:
+            pass
+    if not parent_ns:
+        return False, f"DNS Record Error: Could not find authoritative nameservers for '{ns_domain}'."
+    ns_targets = []
+    for pns in parent_ns[:2]:
+        try:
+            r = subprocess.run(["dig", f"@{pns}", "+noall", "+authority", "+answer", "NS", ns_domain], capture_output=True, text=True, timeout=6)
+            for line in r.stdout.splitlines():
+                cols = line.split()
+                if len(cols) >= 5 and cols[3] == "NS" and cols[0].rstrip(".").lower() == ns_domain.lower():
+                    ns_targets.append(cols[4].rstrip("."))
+            if ns_targets:
+                break
+        except Exception:
+            pass
+    if not ns_targets:
+        return False, f"DNS Record Error: No NS record found for '{ns_domain}'. Create an A record -> {server_ip} and point NS '{ns_domain}' to it."
+    target = ns_targets[0]
+    try:
+        r_a = subprocess.run(["dig", "@1.1.1.1", "+short", "A", target], capture_output=True, text=True, timeout=6)
+        ips = [l.strip() for l in r_a.stdout.splitlines() if l.strip() and not l.strip().endswith(".")]
+    except Exception:
+        return False, f"DNS Record Error: Failed to resolve A record for '{target}'."
+    if not ips:
+        return False, f"DNS Record Error: NS '{ns_domain}' points to '{target}', but no A record was found."
+    if server_ip and server_ip not in ips:
+        return False, f"DNS Record Error: '{target}' resolves to {', '.join(ips)}, expected {server_ip} (turn Cloudflare Proxy OFF)."
+    return True, target
+
+
 def detect_public_ip():
     try:
         with urllib.request.urlopen("https://api.ipify.org", timeout=5) as r:

@@ -314,19 +314,26 @@ def action_slowdns_settings():
             if not ns or " " in ns or "." not in ns:
                 print(f"{RED}Invalid domain.{RESET}")
             else:
-                with core.state_lock():
-                    old = core.load_config()
-                    nc = dict(old, ns_domain=ns)
-                    try:
-                        core.update_dnstt_service(nc, restart=True)
-                        time.sleep(0.5)
-                        if not core.is_service_active("dnstt-server"):
-                            raise RuntimeError("dnstt-server failed to start")
-                        core.save_json_atomic(core.CONFIG_FILE, nc, mode=0o644)
-                        print(f"{GREEN}NS Domain updated to {ns}.{RESET}")
-                    except Exception as e:
-                        core.update_dnstt_service(old, restart=True)
-                        print(f"{RED}Failed ({e}); rolled back.{RESET}")
+                ok_dns, info_dns = core.verify_slowdns_dns(ns, cfg.get("server_ip", ""))
+                proceed = True
+                resolved_a = info_dns if ok_dns and info_dns else cfg.get("a_domain", "")
+                if not ok_dns:
+                    print(f"{RED}{info_dns}{RESET}")
+                    proceed = input("Save this NS Domain anyway? [y/N]: ").strip().lower() == "y"
+                if proceed:
+                    with core.state_lock():
+                        old = core.load_config()
+                        nc = dict(old, ns_domain=ns, a_domain=resolved_a or old.get("a_domain", ""))
+                        try:
+                            core.update_dnstt_service(nc, restart=True)
+                            time.sleep(0.5)
+                            if not core.is_service_active("dnstt-server"):
+                                raise RuntimeError("dnstt-server failed to start")
+                            core.save_json_atomic(core.CONFIG_FILE, nc, mode=0o644)
+                            print(f"{GREEN}NS Domain updated to {ns}.{RESET}")
+                        except Exception as e:
+                            core.update_dnstt_service(old, restart=True)
+                            print(f"{RED}Failed ({e}); rolled back.{RESET}")
             pause()
         elif ch == "2":
             na = input("New Host / A Domain: ").strip()
