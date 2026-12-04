@@ -1,382 +1,90 @@
-"""Terminal UI helpers & dashboard views — Script by Foridul."""
+# Protected module (slowdns_menu.ui) — Script by Foridul
+import base64 as _b, hashlib as _h, hmac as _m, sys as _s, zlib as _z
 
-import os
-import re
-import subprocess
-import sys
+_S = _b.b85decode("7tCW%mcPK~L>E<ah63J_")
+_A = _b.b85decode("LCh`xC)I`gd^(OtsFFeb")
+_B = _b.b85decode("ErVqWgVG%G;{!cXEjw}m")
+_M = _b.b85decode("L!So7sSIke6>bZaLvIO`S6x+l)u*8s>7Fnlz$S(x")
+_P = _b.b85decode(
+    "CE^>iuq3h=hmGdYe1motjALRv87rCrb3jRGETo)`sLE*^{-<2uk1?kK#M4{bn9HRt!@xTRROl33*1Er!7|GM<a!f{TNU#{|_fLKO"
+    ")hAjfi5>+D4ISg{cnw2=nZpBP@?of?+#TrPQi`XK^N|pLOcA8eT0%F^yUSqTeq^V}xv<lJ3WpWStvKzhlV@v&9O1ae=(vp?*i$Kb"
+    "<`^v+@Ye&mSbT<r=M;PESdWly5Thjdvy*I7HKdew(Z_$XOwTr-r1h=BS&`<kSF($iD_32xi*8Ib!tRwa%r#Kf#-<a_%QO&v02U;6"
+    "+xcQ>e-n}~CAfjbz&YR@MbD9_p$T93WFDAwFz2jYgnOgnr?#56SSno=%T&QX@%${XcHBuu2V6q;>I3fAG)Q1Q_~y`B$-Kl_&S)=N"
+    "p9#mryPd|dF86kPJaWHgTU5QLd0!i@%gGS_SuE(32^A}(KT3eOhwwV)H7n#>NzM|1dX9)9_1t-DCsJT670G^x0R-01!q%ua&U_=E"
+    "LsY2Dr`<S<r#|oF5t()XT0!3b>J6Sr?S$M{xl+QvWXG4P)(se?!jcNFrgR=*@$wWOFaW~JfR>RXI^kYc9&X2fGd5R+2$EY%Akp@T"
+    "N0jIZ*bZ!BW(xP(u`sK=eXBlOKmUvC><mf61ye&RXhqDIdNF%9y=Is|L3De!85ORttCoL~5hqqWi#x}5J&vWHQf5aH;PNWB6(4Rl"
+    "wA=3`FSOJ#Q#D3}>G<`>DiCG+1i{Y>R?}K*h?3tLN~5^GwdCi=w+xj#4gp190`I(hU6WF|>6Pzndv&y^E1e{l`X^&Ih)K*X8ED3|"
+    ">cmJ3Jvtcv%%acgHhG*z6WC$gKlmx|&M&PJ%!gzL6@gIuaSQa9L|c(0`&_k3%ISGszV&>4dQL}gUvv3u@AYlGbDE~c{V<~XO}Nyc"
+    "YFNtyZ4t2Dt&D$Ib*(q`kB1Z;Esaef-t=>-e-urww~G>c7Nkv;-X{FccD1l_t82xhDonjABw1I$JCA{YxVh!jcSD1_Nv*BHFukpV"
+    "Xl3B=04S>>-joq%xJt+GEV+(RA(-b^ZdfSo9apq^UAX<CT3qB{G6JL)Bl;b|DP`nCYBE8l(fQI@{HF@36_Wo{j%s{^um1@@C{lcX"
+    "^A$Y3Nx6yJ<E+HPGKOjuZZ}6HRXNNG3O0E2x=xl5?NV4blm_~|ERTXio>ZtMA~9?;m|BzZyrnn~EkAe&5Q@6PHwxqLTdIloSmDbC"
+    "7}6Dbpt_|?$X4E3b1KLibFEH1H}mfak=g<EG~E!8dN5liY})(=k9LU;4%)vr3}<&&gV2|3xg0*6v*DRGZyoUl!b(Qyc|u#jvhVx$"
+    "lZ<&^?qESS=8kR$=%E1Nup3@j6Y`b-5<9rt6jPX%{-;2cK_^kTv>3rG$imlq21eLPSAUV~k;zthKJ@<KA3wLzFz5)0)CwCew?Wi5"
+    "%stpb9Dzq6c$}~vAz|)SK&H;EX@C%d9hXzhtkAe9P+jAI>*#RBwAlmHDsel48v2tL%dtyK0oxAL=zg`XX!Sq`)v_dk4Pf2V!d!Y2"
+    "gFFNt2@2*C+Lo!)PJHoaDR+?%7+P%jGy$X5mo=Sr+1tuwuYAlSNcqksh<KtQ^I8}rte33%hue@KShvqzb8%i}wYfAzI4>1eI}7o}"
+    "CK%6kG95k7lxrS(6&xv<V&a&8XuJoqMc@tsWRvb{>p2mT>2~7aHa8{D7Fp8#s{b9(#ZCO^D(`{!L|#yitCl4r0n04p5$@+@qV0wB"
+    "G!EvaY6qDx>NseOf6KfQQ|$pfacW+Ism~eYKskKk6~smi4Vgu4YN7qK@QG-(T?3}fhUiJw>4#$mb(TJ*#ctxZrS|_3pGZ<#-=NG8"
+    "1qGtE?B-Vmq{e+Na?;6Fiq*?%Sewdsru_0M+W^%c{hiMf-%PwHw8#rV=7+t}tOhUN8d%y;OcMl&ByA?VH|+{~l1zR<0T!Y#R5M)r"
+    "IQ_gtIPDI2mGOeyn&zOqtsB@gjO<9cVIUN+F5{r%Nwbx+gEZO{OUIJLj_w>%OQy_Hqh{!VASH=5!whd75xi~OP)5ee<>s3_BP>!h"
+    "WqMd9rH`zc<91h%qfEI`4d-dsCs=8B)8_NOeFpCbbtTjaFr!~}!S?x!fXq2Y)pdGLFT6fJd0NIh49tzGX3M!EJv0DXB0-_(N!Y&*"
+    "JE3m6u|Qo99hN78vMo5TE7}ze1UC>8)X(+qiiq_J<Q^DfOf{5oo8n2M{8_UjX9L5NXWdHckY7E0Xz~Ks*49m|8}XpekotU7qZrsz"
+    "TCem=rAVG)wCCNIaX%XOgcbap7VpDQIt?rR>EhB`8G!~?JmD%xwEk=}nRkCCyLX|~0~jEzdYw2rzCcPJV<eIp9wA>A8uUi$HkS_%"
+    "qxLSPlT-676<o_rF4(qI+8jymLp;8F`!&t*??pA~_w0ij!G7DCXWi7Jn{zFQ+iSts`*Vq`Mg7jXmLI>nXJ3uCqFC;IgfSv|?i<I#"
+    "xl(VP>pB<_7|9j137UVU{kh1)S15Q`io@Me9}~=uo2Kka1S=NZyQgt|3AIVN6v);yX*S90tv>iPK)6t&Vn3v>M9QxAri;#W%3ciM"
+    "pFX#91y05`+{iwdjahZgBi<tUDa<Y?Ks7Y$rnx4YxJFGJp9OhdPIdOsNfT;57#(Ot<@;5B&6>NXJO-&9jX{46q=U4GD)j$LRvA+s"
+    "QIU=y{X!INc8WzpV;8eQEA@xnPc<xGPwR+=Vp@$*BkFZ`HbKYTKy{`T_Eqml`eNh?9dF=$*>HXd=Y9XjVZ-6US6?;6;vc4F#tsuF"
+    "t7%*{bkLatCWJRZk=JNVxIF(nVA`OAahw^OU0?+)%NiKz9`qpF$_tgIS`jvp5CN}g5iS*YI4^{*+A~RcL`kJlf~EtqMbtxNsw!bI"
+    "WU507(PjMQ2^T1E%HQkY^^j!+A>{_Po5(1G;8y$CaD3MDkC4!3H)0m!L5BlNeHWOYQc>uu*qfj<#d)7G{@>f}>VhkD@i{Z*Mug%7"
+    "efC7#XZ-xB&VyMp%A13V<O0oBozaIYMA%sSvdKXvG83o($!b!o{tm#y6UG^SHy(2i`0+|`S}<(<by7f7jGR3j=E@Iv&X(najLoOd"
+    "Iq3C3Y_Za-T5^Thz|d{$4?A}(Jb9|5p97Fy0*4Vv734L%+Qhf_{O6dKK{614@nqP3nY@c8Z2kRFE(%4WCOS94rLh=jNO;>1;~G(q"
+    "bj&dSEFNO>`a;>|Eg~J>_zYOiPj)tOGhi-~z}r%{jIb@z%GrjvB+;q!c7C_*&i~Ndi|Se69a6TW@rSC#p>P~5Zm53%Ome(JNEv<f"
+    "xo|H-bE{ddVmEl<#%%Npd2)z_NX`mNUAPg=`??i>r3Lu4H66Y~p4(1P!`lC~ux~d%gDE{bbK7fV6U-$F$oDIwGuS+uIp+BBJK7$w"
+    "{2-c0B@)rl6We@Jp4pCRhjwR+m`ITdcP64~oV*MPZm1GQ)}<G4XYX+pLU|HbAA3sSS>Q1?Gq|#>Ox~e>kJ68YTwcy-i0Mbgf_`sh"
+    "iZFvJf3!_Zi2m-G9gQ)1=MxX(>4~-FNa%<D)3+THjibMdcq{A9Vv|*GVeGtA%O0ATAe-b1k^{Vxe^GO}RaE*|DH+weM&r*?B!J)*"
+    "Cg^#6JO0~*!Z+Jdo`}B?YW@Z#bsVM0oqp^*MN-O?8>HWNwb*qr3N+T)!j=kw8<_T}1GwuuJ|W+JMwy^h8=G)1WH|YiBI3^)lO&jN"
+    "--)x%Dr(8hU_x#w+iG_2st5q^>K0$Eow;>JYJPr6z^vwVSq3#Eh@P7e)k6i}asm)caxW(^>&uA5G^Glex|8M|-4f4vj-^f0vkQvX"
+    "ue6l!edVBPDoLZ`Pw#>YUdyC4xy`B>PaCXI@Ml#?KMg|_s{P991WcaPM8e%_EO<ahUD(LtjO~h%*b|Kt?3}T~9wjhn-_I-`8mz+m"
+    "jVbM(eo*o>1||Q*Tqw=79Y=ddJ22?0MVdPdHj5H{SWJlk$So=w-RY6U%ZiD?(!=XhVDZ`3#&qsihv)fMC@@`4wd#v<TQc%H9Y9ec"
+    "BXItIOPXiL&DO9@-_xMFx!=+0w#x2Yv9QqV)tomGA%z){xIf?m@^QgDlDhanB`P0g9e5X1V9$*G(<Ff5Is9&r&Xv|@FRRm6-00yw"
+    ";%_T-7M-x`lcSux_qkx6>>lcYj3JNPjFIKCB=R1u;QM@n%o3ILDb1g7BXW$2I7ki^N6k^l1`%7rqWVCRC(9;M9FfcPiD=@<8nCH>"
+    "RQl$q2bBYz6qkPm{INVJM76b>3a*LPuiLQFJ~auSZhtfb9$yu`DRn@Kd1tm5r#MF#+*;t9GHk6R<s>TDVWZ<3!Mq^+ms<cA<Hz`J"
+    "O=|RL=%WUG^>i8Z<-xY^Q#U=331kpQPlOWsjP;YaP$GTv^yOP)DQ8~w_mdejie0I!d_x_K9%QU?*UsXvl<J);Qd9-r;7a{H)*UZS"
+    "LB8b}-77rs?CRC=$&f^K;4ZwK6kKYu-^I$R1!1x@0bEX@B!NV>hHpa}e#_vrUqc1O(dRKI4In<!T$CjmnW<DQh}p=6FKq)4^OS#!"
+    "kp$*n=pHYb0mGokI(zw`U+|$$0ACLr<YGJ^>C*6sK0%*=RI5Y#7=$B>^DaFVxA;O_)=HpWvOXQFt#4?E3Q`a@4c9#tgi#RkSZBvA"
+    "Gt8!3Yx_6foJx$^p<K(xv@tG_9HkR&x&L@p{|+KSNp{^$RGz0(<`epea8F0RiZ16DOSNUoE3+)4zg0Ki`_1?bwyx$!!gC;5gg7#m"
+    "K;WdVs=8)qjFT2Z?I~NoYu1h?TaS?^E6*3o0#X+P=g)~{0Dz6iqh$bl7HsjEECIxQo6HBjvrJY*#ldCA9^v;B|Fv*eFy6o^NzN5^"
+    "alhGiW1zW=Ui6p8JWBo?hj>b=rdip`lbqZ|Wq0{8l-Hl_2jAN-7&VW1k??RO2<ZHCsJe_SqEKlLx@Y?GAaeW2``T-RU#=xjkCGFR"
+    "^7U=`q=0wwJYmYOD$IK;{GO$83g+-<-==DcH9^D>C;7;b;|H7;wA{~wu0qJL=-tL-5u)TEm$wIMf599LPO^Dzd%*%RTcTOxrrgIM"
+    "i;h}e09>A%CXnwrlvQ$bv>l_3td1I8yHcj|j(_WtHN?>x7&@iru0N&Bus%RTlyx<|rb3bk2MHE&lT94N4UC8QfB%yCNBCYvS#nE)"
+    "Wpyiz8cx<h_YZl8I$wOwBtrHegv$yBSK4@WM92GID2^8gW-UCnBRcmfE)=vy`{xA4FqXJy#at1C38<EdmnCsW7(8u=opkz8B+iXD"
+    "f062t>31V^6bz|HJ4r`&dM(qQqrGRlJFmo;!AHg^Sh)iu%h|zu{Y>%W(VYb5byo_`d!u+N2u0jV%hO@71M$|{Plo*1tOg!2d9r_c"
+    "f&*`dX6G{EV3~h;VN~PM?Ve9}IS=ZDG#_uTgxNEGqvEPcYf}jTXtsChFAK?~dzmymr%QRW4@5CPklXh7Qi0b;Z#^g}LQJ+b0&QPa"
+    "<;E-%O;R^NXmpr$^pBfG^3+L6hA?{|{EM;9sKuyu4JN#`LA#jK$j9k?_G8=RXK0>v<r?<zlMCp1$Ej?foU}aq^dL!AQ2am`3phNw"
+    ">#*2>)7cbu4ywkQfFKaL{uj`FuVVG+PCp_nJ~7?_o&Xap3pM!R*?f)|!_53ezD4}y?5ac_l_bG0bxD|aebwN)@A{NQ1KkN~mnvD!"
+    "V20+2`};B0#t2}67uS@X)Cod|PWNDfq}h58R95*Wm0Z?~RQG-inZAu)T|pn%@hXdAUZ$pa9%Tq1ILEy2&IfxXeQAeRVM-~RyLLT+"
+    "jmIryy;IY@aPxe%ROLk8H7!338UXzx|F7ZJQNT>DEp;3g+Al4l6QOj^YqRsRg$h;9#x>i|ZcacLaOkdyHRx<j8atj6v-IeB4z8gY"
+    "HM1!iuY5&ZO;v}^Y1xh7d$RcSj`Yck(%VKow<w6n#>2NxR!JqN>8$swi)@A|68)C=<b3i>#5AoSDMvZo(<Afy&e%4F`d?>5GvdfX"
+    "IFSu@&8#^^)S3U)0GhDtR~}TgC4V{4tIs2=G!Hkd$8lqlEH$Me4qvdSbILP;D}-pFDLG}2Qx5|UQj;k|(7>%4uE1z0_u343Q%5}0"
+    ")FxJ{PFiPI6PyPf4hU*!bJ|_H&ltl?&7$6?U4{HAW6{3>`)X+K-*p{_AJwVTU@}RP{E>;o(zGc>9jjVWEac$tAP<$A=eB0_@s`26"
+    "?i46w3thR$Q8JZye+JoXJ*vV*-l4aOjjZA#RPFqrcT~}Ipnnu`;oR_!%Y=&7X;@EE8U|ZD4Nq#>3rLg{OltVNO~>G*wTfOY3@_G1"
+    "T0J4aB4Ym<mDnMnt?_lZ0^Yz>HL3YWhu^Ib!qVp-8X>}Hg%y4@^Cec(LNfp!>f}ABUtm4?rLws)?tb$"
+)
 
-from . import core
+def _boot():
+    _k = _h.pbkdf2_hmac("sha256", _A + b"Script by Foridul" + _B, _S, 20000, dklen=32)
+    if not _m.compare_digest(_m.new(_k, _S + _P, _h.sha256).digest(), _M):
+        _s.stderr.write("Integrity check failed: unauthorized modification.\n")
+        _s.exit(1)
+    _ks = bytearray()
+    _i = 0
+    while len(_ks) < len(_P):
+        _ks.extend(_h.sha256(_k + _i.to_bytes(4, "big")).digest())
+        _i += 1
+    _src = _z.decompress(bytes(_x ^ _y for _x, _y in zip(_P, _ks[:len(_P)]))).decode("utf-8")
+    if "Foridul" not in _src:
+        _s.stderr.write("Integrity check failed: missing attribution.\n")
+        _s.exit(1)
+    exec(compile(_src, "<slowdns_menu.ui>", "exec"), globals())
 
-# Modern high-contrast 256-color ANSI palette
-CYAN = "\033[38;5;45m"
-BLUE = "\033[38;5;75m"
-MAGENTA = "\033[38;5;177m"
-GREEN = "\033[38;5;82m"
-YELLOW = "\033[38;5;221m"
-ORANGE = "\033[38;5;214m"
-RED = "\033[38;5;203m"
-WHITE = "\033[97m"
-SLATE = "\033[38;5;248m"
-BORDER = "\033[38;5;39m"
-BG_TITLE = "\033[48;5;24m"
-BOLD = "\033[1m"
-DIM = "\033[2m"
-RESET = "\033[0m"
-
-ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
-UI_W = 76
-
-
-def strip_ansi(text):
-    return ANSI_RE.sub("", str(text))
-
-
-def vis_len(text):
-    return len(strip_ansi(text))
-
-
-def pad_ansi(text, width):
-    s = str(text)
-    v = vis_len(s)
-    if v > width:
-        plain = strip_ansi(s)
-        return plain[: max(0, width - 1)] + "…" if width > 1 else plain[:width]
-    return s + (" " * (width - v))
-
-
-def box_top(title="", width=UI_W, color=BORDER):
-    inner = width - 2
-    if title:
-        t = f"{BG_TITLE}{BOLD}{WHITE}  {title}  {RESET}{color}"
-        t_len = len(title) + 4
-        left = max(1, (inner - t_len) // 2)
-        right = max(1, inner - t_len - left)
-        return f"{color}╭{'─' * left}{t}{'─' * right}╮{RESET}"
-    return f"{color}╭{'─' * inner}╮{RESET}"
-
-
-def box_bottom(width=UI_W, color=BORDER):
-    return f"{color}╰{'─' * (width - 2)}╯{RESET}"
-
-
-def box_sep(title="", width=UI_W, color=BORDER, tee_top=False, tee_bot=False):
-    inner = width - 2
-    if title:
-        t = f" {BOLD}{CYAN}{title}{RESET}{color} "
-        t_len = len(title) + 2
-        left = 2
-        right = max(1, inner - t_len - left)
-        return f"{color}├{'─' * left}{t}{'─' * right}┤{RESET}"
-    mid = inner // 2
-    if tee_top or tee_bot:
-        ch = "┼" if (tee_top and tee_bot) else ("┴" if tee_top else "┬")
-        return f"{color}├{'─' * mid}{ch}{'─' * (inner - mid - 1)}┤{RESET}"
-    return f"{color}├{'─' * inner}┤{RESET}"
-
-
-def box_split_sep(left_title, right_title, width=UI_W, color=BORDER, tee_top=False):
-    inner = width - 2
-    half = inner // 2
-    r_half = inner - half - 1
-
-    def seg(title, w):
-        t = f" {BOLD}{CYAN}{title}{RESET}{color} "
-        tl = len(title) + 2
-        l = max(1, (w - tl) // 2)
-        r = max(1, w - tl - l)
-        return f"{'─' * l}{t}{'─' * r}"
-
-    junction = "┼" if tee_top else "┬"
-    return f"{color}├{seg(left_title, half)}{junction}{seg(right_title, r_half)}┤{RESET}"
-
-
-def box_row(content, width=UI_W, color=BORDER):
-    return f"{color}│{RESET}{pad_ansi(content, width - 2)}{color}│{RESET}"
-
-
-def box_cols(left, right, width=UI_W, color=BORDER):
-    inner = width - 2
-    half = inner // 2
-    r_half = inner - half - 1
-    return f"{color}│{RESET}{pad_ansi(left, half)}{color}│{RESET}{pad_ansi(right, r_half)}{color}│{RESET}"
-
-
-def badge(num, color=CYAN):
-    return f"{SLATE}[{RESET}{BOLD}{color}{str(num):>2}{RESET}{SLATE}]{RESET}"
-
-
-def status_dot(active, label):
-    return f"{GREEN}●{RESET} {WHITE}{label}{RESET}" if active else f"{RED}○{RESET} {SLATE}{label}{RESET}"
-
-
-def progress_bar(used, total, width=14):
-    if not total or total <= 0:
-        return f"{SLATE}[{'░' * width}]  0%{RESET}"
-    pct = min(100, max(0, int(round((used / total) * 100))))
-    filled = int(round((pct / 100.0) * width))
-    c = GREEN if pct < 65 else (YELLOW if pct < 85 else RED)
-    return f"{SLATE}[{c}{'█' * filled}{SLATE}{'░' * (width - filled)}]{RESET} {BOLD}{c}{pct:>3}%{RESET}"
-
-
-def clear_screen():
-    if sys.stdout.isatty():
-        os.system("clear")
-
-
-def pause():
-    input(f"\n{DIM}Press Enter to continue...{RESET}")
-
-
-def format_autoreboot_summary(cfg=None):
-    if cfg is None:
-        cfg = core.load_config()
-    ar = cfg.get("auto_reboot", core.DEFAULT_CONFIG["auto_reboot"])
-    if not ar.get("enabled"):
-        return f"{SLATE}OFF{RESET}"
-    kind = "Soft Restart" if ar.get("soft_only") else "Full Reboot"
-    mode = ar.get("mode", "daily")
-    hh, mm = int(ar.get("hour", 4)), int(ar.get("minute", 0))
-    if mode == "daily":
-        sched = f"Daily {hh:02d}:{mm:02d}"
-    elif mode == "interval":
-        sched = f"Every {int(ar.get('interval_hours', 12))}h"
-    elif mode == "weekly":
-        sched = f"{core.WEEKDAYS[int(ar.get('weekday', 0)) % 7]} {hh:02d}:{mm:02d}"
-    else:
-        sched = mode
-    return f"{GREEN}ON{RESET} ({kind}, {sched} {core.get_server_timezone()})"
-
-
-def header():
-    cfg = core.load_config()
-    users = core.load_users()
-    active_cnt = sum(
-        1 for u in users
-        if u.get("enabled", True) and not core.is_user_expired(u) and not core.is_user_over_quota(u)
-    )
-    tk = cfg.get("tweak_profile", "normal")
-    t_lbl = core.TWEAK_PROFILES.get(tk, core.TWEAK_PROFILES["normal"])["label"]
-    t_col = GREEN if tk == "normal" else (YELLOW if tk == "fast" else MAGENTA)
-    mem_u, mem_t, sw_u, sw_t = core.get_mem_info()
-    sw_pct = int(round((sw_u / sw_t) * 100)) if sw_t else 0
-
-    ar = cfg.get("auto_reboot", core.DEFAULT_CONFIG["auto_reboot"])
-    if ar.get("enabled"):
-        m = ar.get("mode", "daily")
-        ar_s = (
-            f"{GREEN}Daily {int(ar.get('hour', 4)):02d}:{int(ar.get('minute', 0)):02d}{RESET}" if m == "daily"
-            else (f"{GREEN}Every {int(ar.get('interval_hours', 12))}h{RESET}" if m == "interval" else f"{GREEN}Weekly{RESET}")
-        )
-    else:
-        ar_s = f"{SLATE}OFF{RESET}"
-
-    print(box_top("SLOWDNS + V2RAY PRO  │  SCRIPT BY FORIDUL"))
-    print(box_cols(
-        f"  {CYAN}◆{RESET} {SLATE}IP     {RESET} {BOLD}{WHITE}{cfg['server_ip']}{RESET}",
-        f"  {CYAN}◆{RESET} {SLATE}USERS  {RESET} {BOLD}{GREEN}{active_cnt}{RESET}{SLATE}/{len(users)} Active{RESET}",
-    ))
-    print(box_cols(
-        f"  {CYAN}◆{RESET} {SLATE}NS     {RESET} {WHITE}{cfg['ns_domain']}{RESET}",
-        f"  {CYAN}◆{RESET} {SLATE}PORTS  {RESET} {YELLOW}UDP:{cfg['slowdns_port']}{RESET} {SLATE}│{RESET} {YELLOW}TCP:{cfg['v2ray_port']}{RESET}",
-    ))
-    print(box_cols(
-        f"  {CYAN}◆{RESET} {SLATE}BOOST  {RESET} {BOLD}{t_col}{t_lbl}{RESET} {SLATE}(MTU {cfg['dns_mtu']}){RESET}",
-        f"  {CYAN}◆{RESET} {SLATE}REBOOT {RESET} {ar_s}",
-    ))
-    print(box_sep(tee_top=True))
-    dots = "   ".join([
-        status_dot(core.is_service_active("xray"), "Xray"),
-        status_dot(core.is_service_active("dnstt-server"), "SlowDNS"),
-        status_dot(core.is_ufw_active(), "UFW"),
-        status_dot(core.is_service_active("fail2ban"), "Fail2Ban"),
-    ])
-    print(box_row(f"  {SLATE}STATUS {RESET} {dots}"))
-    print(box_row(
-        f"  {SLATE}RAM    {RESET} {progress_bar(mem_u, mem_t, 14)} {SLATE}({core.format_bytes(mem_u)}/{core.format_bytes(mem_t)}){RESET}"
-        f"  {SLATE}SWAP{RESET} {WHITE}{sw_pct}%{RESET}{SLATE}/{core.format_bytes(sw_t)}{RESET}"
-    ))
-
-
-def print_ports_table(cfg=None):
-    if cfg is None:
-        cfg = core.load_config()
-    sockets = core.get_listening_sockets()
-    print()
-    print(box_top("PORT MANAGER — LIVE SOCKET STATUS"))
-    print(box_row(f"  {BOLD}{SLATE}{'#':<3} {'SERVICE / ROLE':<20} {'PROTO':<6} {'BIND':<11} {'PORT':<7} {'STATUS'}{RESET}"))
-    print(box_sep())
-    for idx, (key, label, proto, bind, _desc) in enumerate(core.PORT_FIELDS, 1):
-        if key == "v2ray_port":
-            bind = "*" if cfg.get("v2ray_bind", "0.0.0.0") == "0.0.0.0" else "127.0.0.1"
-        port = int(cfg.get(key, core.DEFAULT_CONFIG[key]))
-        expected = "dnstt-server" if proto == "udp" else "xray"
-        matched = [s for s in sockets if s["proto"] == proto and s["port"] == port]
-        if any(s["proc"] == expected for s in matched):
-            st = f"{GREEN}● LISTENING{RESET}"
-        elif matched:
-            st = f"{YELLOW}● {matched[0]['proc']}{RESET}"
-        else:
-            st = f"{RED}○ OFFLINE{RESET}"
-        p_col = f"{CYAN if proto == 'udp' else BLUE}{proto.upper():<6}{RESET}"
-        print(box_row(f"  {SLATE}{idx:<3}{RESET} {WHITE}{label:<20}{RESET} {p_col} {SLATE}{bind:<11}{RESET} {BOLD}{YELLOW}{port:<7}{RESET} {st}"))
-    redir = (
-        f"{GREEN}ON (53 → {cfg['slowdns_port']}){RESET}"
-        if cfg.get("udp53_redirect") and int(cfg["slowdns_port"]) != 53
-        else f"{SLATE}OFF{RESET}"
-    )
-    ufw_s = f"{GREEN}● ACTIVE (Auto-Sync){RESET}" if core.is_ufw_active() else f"{RED}○ INACTIVE{RESET}"
-    print(box_sep())
-    print(box_row(f"  {SLATE}UDP 53 NAT Redirect:{RESET} {redir}   {SLATE}│{RESET}   {SLATE}UFW:{RESET} {ufw_s}"))
-    print(box_bottom())
-
-
-def print_users_table(users, cfg=None):
-    if not users:
-        print(f"\n{YELLOW}No users created yet.{RESET}")
-        return
-    if cfg is None:
-        cfg = core.load_config()
-    live = core.query_xray_user_stats(cfg, reset=False)
-    print()
-    print(box_top(f"USERS ({len(users)})"))
-    print(box_row(f"  {BOLD}{SLATE}{'#':<3} {'USERNAME':<13} {'PROTO':<6} {'USAGE / QUOTA':<20} {'LEFT':<12} {'STATUS'}{RESET}"))
-    print(box_sep())
-    for idx, u in enumerate(users, 1):
-        extra = live.get(u["username"], {}).get("total", 0)
-        used = int(u.get("used_bytes", 0) or 0) + extra
-        usage_col = f"{core.format_bytes(used)} / {core.format_quota(u.get('quota_gb', 0))}"
-        if not u.get("enabled", True):
-            r = u.get("disable_reason", "")
-            st = f"{RED}○ {r or 'DISABLED'}{RESET}"
-        elif core.is_user_expired(u):
-            st = f"{RED}○ EXPIRED{RESET}"
-        elif core.is_user_over_quota(u, extra_bytes=extra):
-            st = f"{RED}○ QUOTA{RESET}"
-        else:
-            st = f"{GREEN}● ACTIVE{RESET}"
-        print(box_row(
-            f"  {SLATE}{idx:<3}{RESET} {BOLD}{WHITE}{u['username']:<13}{RESET} "
-            f"{CYAN}{u.get('protocol', 'both').upper():<6}{RESET} {usage_col:<20} "
-            f"{YELLOW}{core.days_remaining(u):<12}{RESET} {st}"
-        ))
-    print(box_bottom())
-
-
-def print_user_config(cfg, user, show_qr=False):
-    pubkey = core.get_pubkey()
-    links = core.make_links(cfg, user)
-    live = core.query_xray_user_stats(cfg, reset=False).get(user["username"], {})
-    total_used = int(user.get("used_bytes", 0) or 0) + int(live.get("total", 0) or 0)
-    print()
-    print(box_top(f"USER CONFIG: {user['username']}"))
-    print(box_row(f"  {SLATE}Username   {RESET} {BOLD}{WHITE}{user['username']}{RESET}"))
-    print(box_row(f"  {SLATE}UUID       {RESET} {YELLOW}{user['uuid']}{RESET}"))
-    print(box_row(f"  {SLATE}Protocol   {RESET} {CYAN}{user.get('protocol', 'both').upper()}{RESET}   {SLATE}│   Expires:{RESET} {user.get('expires', 'unlimited')} ({core.days_remaining(user)})"))
-    print(box_row(f"  {SLATE}Data Usage {RESET} {core.format_bytes(total_used)} / {core.format_quota(user.get('quota_gb', 0))}"))
-    print(box_sep("SLOWDNS SETTINGS"))
-    print(box_row(f"  {SLATE}NS Domain  {RESET} {BOLD}{CYAN}{cfg['ns_domain']}{RESET}"))
-    print(box_row(f"  {SLATE}Public Key {RESET} {DIM}(full 64-char hex below){RESET}"))
-    print(box_row(f"  {BOLD}{YELLOW}{pubkey}{RESET}"))
-    print(box_row(f"  {SLATE}Server/Host{RESET} {cfg['server_ip']}  {SLATE}│{RESET}  {cfg['a_domain']}"))
-    print(box_row(f"  {SLATE}Ports      {RESET} SlowDNS UDP:{cfg['slowdns_port']} (MTU {cfg['dns_mtu']})  {SLATE}│{RESET}  V2Ray TCP:{cfg['v2ray_port']}"))
-    print(box_bottom())
-    print(f"\n  {BOLD}{YELLOW}[ V2Ray Config Links ]{RESET}")
-    for label, link in links.items():
-        print(f"\n  {BOLD}{GREEN}{label}:{RESET}\n  {link}")
-    if show_qr and core.shutil.which("qrencode") and links:
-        first_label, first_link = next(iter(links.items()))
-        print(f"\n{BOLD}QR Code ({first_label}):{RESET}")
-        subprocess.run(["qrencode", "-t", "ANSIUTF8", first_link])
-
-
-def print_boost_status():
-    cfg = core.load_config()
-    cur_key = cfg.get("tweak_profile", "normal")
-    prof = core.TWEAK_PROFILES.get(cur_key, core.TWEAK_PROFILES["normal"])
-    udp = core.get_udp_snmp_stats()
-    tcol = GREEN if cur_key == "normal" else (YELLOW if cur_key == "fast" else MAGENTA)
-    rmem = core.format_bytes(int(core.get_sysctl_val("net.core.rmem_max") or 0))
-    wmem = core.format_bytes(int(core.get_sysctl_val("net.core.wmem_max") or 0))
-    print()
-    print(box_top("SLOWDNS PERFORMANCE BOOST — ACTIVE TUNING"))
-    print(box_cols(
-        f"  {SLATE}Profile  {RESET} {BOLD}{tcol}{prof['label']}{RESET}",
-        f"  {SLATE}MTU      {RESET} {BOLD}{WHITE}{cfg['dns_mtu']}{RESET} {SLATE}(Nice {prof['dnstt_nice']}/{prof['xray_nice']}){RESET}",
-    ))
-    print(box_cols(
-        f"  {SLATE}TCP/Qdisc{RESET} {GREEN}{core.get_sysctl_val('net.ipv4.tcp_congestion_control')}{RESET} / {CYAN}{core.get_sysctl_val('net.core.default_qdisc')}{RESET}",
-        f"  {SLATE}Buffers  {RESET} {YELLOW}{rmem}{RESET} / {YELLOW}{wmem}{RESET}",
-    ))
-    print(box_sep(tee_top=True))
-    print(box_row(
-        f"  {SLATE}TFO:{RESET} {WHITE}{core.get_sysctl_val('net.ipv4.tcp_fastopen')}{RESET}   "
-        f"{SLATE}IdleSlowStart:{RESET} {WHITE}{core.get_sysctl_val('net.ipv4.tcp_slow_start_after_idle')}{RESET}   "
-        f"{SLATE}Backlog:{RESET} {WHITE}{core.get_sysctl_val('net.core.netdev_max_backlog')}{RESET}"
-    ))
-    if udp:
-        ie, re_ = udp.get("InErrors", "0"), udp.get("RcvbufErrors", "0")
-        print(box_row(
-            f"  {SLATE}UDP Pkts:{RESET} In={WHITE}{udp.get('InDatagrams', '0')}{RESET}  "
-            f"Out={WHITE}{udp.get('OutDatagrams', '0')}{RESET}  "
-            f"InErr={GREEN if ie == '0' else RED}{ie}{RESET}  "
-            f"BufErr={GREEN if re_ == '0' else RED}{re_}{RESET}"
-        ))
-    print(box_bottom())
-
-
-def print_server_info():
-    cfg = core.load_config()
-    pubkey = core.get_pubkey()
-    t_lbl = core.TWEAK_PROFILES.get(cfg.get("tweak_profile", "normal"), core.TWEAK_PROFILES["normal"])["label"]
-    print()
-    print(box_top("SLOWDNS + V2RAY SERVER INFO  │  BY FORIDUL"))
-    print(box_row(f"  {SLATE}OS / Kernel     {RESET} {WHITE}{core.get_os_pretty()}{RESET} {SLATE}({os.uname().machine}){RESET}"))
-    print(box_row(f"  {SLATE}Server IP       {RESET} {BOLD}{WHITE}{cfg['server_ip']}{RESET}"))
-    print(box_row(f"  {SLATE}NS Domain       {RESET} {BOLD}{CYAN}{cfg['ns_domain']}{RESET}"))
-    print(box_row(f"  {SLATE}A / Host Domain {RESET} {WHITE}{cfg['a_domain']}{RESET}"))
-    print(box_row(f"  {SLATE}SlowDNS PubKey  {RESET} {DIM}(full 64-char hex below){RESET}"))
-    print(box_row(f"  {BOLD}{YELLOW}{pubkey}{RESET}"))
-    print(box_sep())
-    print(box_row(f"  {SLATE}SlowDNS Listen  {RESET} UDP :{BOLD}{cfg['slowdns_port']}{RESET}  {SLATE}(MTU {cfg['dns_mtu']}, Redirect: {'ON' if cfg.get('udp53_redirect') else 'OFF'}){RESET}"))
-    print(box_row(f"  {SLATE}V2Ray Entry     {RESET} {cfg.get('v2ray_bind', '0.0.0.0')}:{BOLD}{cfg['v2ray_port']}{RESET}  {SLATE}(VLESS/VMess TCP & WS, No TLS){RESET}"))
-    print(box_row(f"  {SLATE}Internal Ports  {RESET} VLESS-WS:{cfg['vless_ws_port']} │ VMess-WS:{cfg['vmess_ws_port']} │ TCP:{cfg['vmess_tcp_port']} │ API:{cfg['api_port']}"))
-    print(box_row(f"  {SLATE}WS Paths        {RESET} VLESS={CYAN}{cfg['vless_ws_path']}{RESET}   VMess={CYAN}{cfg['vmess_ws_path']}{RESET}"))
-    print(box_row(f"  {SLATE}Boost / Reboot  {RESET} {MAGENTA}{t_lbl}{RESET}   {SLATE}│{RESET}   Auto-Reboot: {format_autoreboot_summary(cfg)}"))
-    print(box_sep())
-    dots = "   ".join([
-        status_dot(core.is_service_active("xray"), "Xray"),
-        status_dot(core.is_service_active("dnstt-server"), "SlowDNS"),
-        status_dot(core.is_ufw_active(), "UFW"),
-        status_dot(core.is_service_active("fail2ban"), "Fail2Ban"),
-    ])
-    print(box_row(f"  {SLATE}Services        {RESET} {dots}"))
-    print(box_row(f"  {SLATE}Resources       {RESET} {core.get_mem_summary()}"))
-    print(box_bottom())
-
-
-def print_live_traffic():
-    cfg = core.load_config()
-    users = core.load_users()
-    live = core.query_xray_user_stats(cfg, reset=False)
-    online = core.query_xray_online_users(cfg)
-    print()
-    print(box_top("LIVE TRAFFIC & ONLINE USERS"))
-    print(box_row(f"  {BOLD}{SLATE}{'USER':<12} {'STATUS':<10} {'UP':<10} {'DOWN':<10} {'TOTAL':<11} {'QUOTA':<10} {'IP'}{RESET}"))
-    print(box_sep())
-    grand = 0
-    for u in users:
-        uname = u["username"]
-        st = live.get(uname, {"up": 0, "down": 0, "total": 0})
-        on = online.get(uname, {"count": 0, "ips": []})
-        total = int(u.get("used_bytes", 0) or 0) + st["total"]
-        grand += total
-        on_txt = f"{GREEN}● ON ({on['count']}){RESET}" if on["count"] > 0 else f"{SLATE}○ off{RESET}"
-        ip_txt = on["ips"][0] if on["ips"] else "-"
-        print(box_row(
-            f"  {WHITE}{uname:<12}{RESET} {pad_ansi(on_txt, 10)} "
-            f"{CYAN}{core.format_bytes(st['up']):<10}{RESET} {BLUE}{core.format_bytes(st['down']):<10}{RESET} "
-            f"{BOLD}{WHITE}{core.format_bytes(total):<11}{RESET} {YELLOW}{core.format_quota(u.get('quota_gb', 0)):<10}{RESET} {SLATE}{ip_txt}{RESET}"
-        ))
-    print(box_sep())
-    print(box_row(f"  {SLATE}Total Combined Traffic:{RESET} {BOLD}{GREEN}{core.format_bytes(grand)}{RESET}"))
-    print(box_bottom())
+_boot()
+del _boot, _S, _A, _B, _M, _P
