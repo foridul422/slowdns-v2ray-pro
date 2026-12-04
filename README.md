@@ -29,6 +29,7 @@ menu
   - Xray routing blocks BitTorrent and private/cloud-metadata IPs (`169.254.0.0/16`, RFC1918, loopback).
   - Auto-frees Ubuntu `systemd-resolved` UDP 53 stub, configures UFW (detecting real SSH ports including Ubuntu `ssh.socket`), Fail2Ban (`ssh.service` + `sshd.service`), and 1GB Swap.
 - **Backup & Restore:** Validated `.tar.gz` archives (`chmod 600`) with JSON + `xray -test` pre-checks and automatic rollback.
+- **Clean Uninstall / VPS Reset:** Removes all binaries, services, users, configs, cron jobs, sysctl tweaks, login banner, and script firewall rules while keeping SSH access safe.
 
 ## CLI Shortcuts
 
@@ -43,6 +44,7 @@ menu --auto-reboot daily:04:00 [--soft-reboot]
 menu --create user1 --protocol both --days 30 --quota-gb 50
 menu --backup
 menu --restore /root/backups/<file>.tar.gz
+menu --uninstall
 ```
 
 ## DNS Prerequisites
@@ -51,3 +53,19 @@ Configure two DNS records at your domain provider (DNS-only / grey cloud on Clou
 
 1. **A Record:** `slowdns.yourdomain.com` → `<Your VPS IP>`
 2. **NS Record:** `ns.yourdomain.com` → `slowdns.yourdomain.com`
+
+## Uninstall / Reset VPS
+
+Remove everything cleanly (services, binaries, users, configs, cron jobs, sysctl tweaks, and firewall rules — while preserving SSH access):
+
+- From interactive dashboard: run `menu` → select **`15` (Uninstall)** and type `UNINSTALL`.
+- Via CLI:
+```bash
+menu --uninstall
+# Or non-interactive full purge:
+menu --uninstall --yes --purge-backups --remove-swap
+```
+- Or standalone one-liner:
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/foridul422/slowdns-v2ray-pro/main/uninstall-slowdns-v2ray.sh)
+```
