@@ -56,7 +56,7 @@ validate_username()    { [[ "$1" =~ ^[A-Za-z0-9_-]{2,32}$ ]]; }
 
 log "Installing base packages..."
 apt-get update -qq
-apt-get install -y -qq curl wget git unzip tar python3 iproute2 iptables ufw fail2ban cron qrencode ca-certificates openssl gnupg procps
+apt-get install -y -qq curl wget git unzip tar python3 dnsutils iproute2 iptables ufw fail2ban cron qrencode ca-certificates openssl gnupg procps
 apt-get install -y -qq python3-systemd >/dev/null 2>&1 || true
 [[ "$HAS_SYSTEMD" -eq 1 ]] && systemctl enable --now cron >/dev/null 2>&1 || true
 
@@ -68,15 +68,88 @@ echo -e "${CYAN}│${RESET}  ${BOLD}SLOWDNS + V2RAY PRO — UNIVERSAL UBUNTU / D
 echo -e "${CYAN}│${RESET}                     ${GREEN}${BOLD}✦ Script by Foridul ✦${RESET}                        ${CYAN}│${RESET}"
 echo -e "${CYAN}╰──────────────────────────────────────────────────────────────────╯${RESET}\n"
 
-NS_DOMAIN="${NS_DOMAIN:-}"
-[[ -z "$NS_DOMAIN" ]] && read -rp "NS Domain for SlowDNS (e.g. ns.yourdomain.com): " NS_DOMAIN
-validate_domain "$NS_DOMAIN" || err "Invalid NS Domain: ${NS_DOMAIN}"
+verify_dns_records() {
+    python3 - "$1" "$2" << 'PYDNS'
+import subprocess, sys
+ns_domain = sys.argv[1].strip().rstrip(".")
+server_ip = sys.argv[2].strip()
+parts = ns_domain.split(".")
+parent_ns = []
+for i in range(1, len(parts) - 1):
+    zone = ".".join(parts[i:])
+    r = subprocess.run(["dig", "@1.1.1.1", "+short", "NS", zone], capture_output=True, text=True, timeout=6)
+    lines = [l.strip().rstrip(".") for l in r.stdout.splitlines() if l.strip()]
+    if lines:
+        parent_ns = lines
+        break
+if not parent_ns:
+    print(f"DNS Record Error: Could not find authoritative nameservers for '{ns_domain}'. Check that your domain is active.", file=sys.stderr)
+    sys.exit(1)
 
+ns_targets = []
+for pns in parent_ns[:2]:
+    r = subprocess.run(["dig", f"@{pns}", "+noall", "+authority", "+answer", "NS", ns_domain], capture_output=True, text=True, timeout=6)
+    for line in r.stdout.splitlines():
+        cols = line.split()
+        if len(cols) >= 5 and cols[3] == "NS" and cols[0].rstrip(".").lower() == ns_domain.lower():
+            ns_targets.append(cols[4].rstrip("."))
+    if ns_targets:
+        break
+
+if not ns_targets:
+    print(f"DNS Record Error: No NS record found for '{ns_domain}'. Please create an A record pointing to {server_ip} and an NS record '{ns_domain}' pointing to that A record.", file=sys.stderr)
+    sys.exit(1)
+
+target = ns_targets[0]
+r_a = subprocess.run(["dig", "@1.1.1.1", "+short", "A", target], capture_output=True, text=True, timeout=6)
+ips = [l.strip() for l in r_a.stdout.splitlines() if l.strip() and not l.strip().endswith(".")]
+if not ips:
+    print(f"DNS Record Error: NS record '{ns_domain}' points to '{target}', but no A record was found for '{target}'.", file=sys.stderr)
+    sys.exit(1)
+if server_ip and server_ip not in ips:
+    print(f"DNS Record Error: NS record '{ns_domain}' -> '{target}' resolves to {', '.join(ips)}, expected this server IP {server_ip}. Ensure the A record points to {server_ip} and Cloudflare Proxy is OFF (DNS-only).", file=sys.stderr)
+    sys.exit(1)
+
+print(target)
+PYDNS
+}
+
+NS_DOMAIN="${NS_DOMAIN:-}"
 A_DOMAIN="${A_DOMAIN:-}"
-if [[ -z "$A_DOMAIN" ]]; then
-    read -rp "A / Host Domain [Enter to use IP ${DETECTED_IP}]: " A_DOMAIN
-    A_DOMAIN="${A_DOMAIN:-$DETECTED_IP}"
+SKIP_DNS_CHECK="${SKIP_DNS_CHECK:-0}"
+
+if [[ -n "$NS_DOMAIN" ]]; then
+    validate_domain "$NS_DOMAIN" || err "Invalid NS Domain format: '${NS_DOMAIN}'. Example: ns.yourdomain.com"
+    if [[ "$SKIP_DNS_CHECK" != "1" ]]; then
+        RESOLVED_A="$(verify_dns_records "$NS_DOMAIN" "$DETECTED_IP")" || err "DNS verification failed for '${NS_DOMAIN}'. Fix your A/NS records or set SKIP_DNS_CHECK=1."
+        ok "DNS Verified: ${NS_DOMAIN} -> ${RESOLVED_A} (${DETECTED_IP})"
+        [[ -z "$A_DOMAIN" ]] && A_DOMAIN="$RESOLVED_A"
+    fi
+else
+    while true; do
+        read -rp "Enter SlowDNS NS Domain (e.g. ns.yourdomain.com): " NS_DOMAIN
+        if ! validate_domain "$NS_DOMAIN"; then
+            warn "Invalid domain format '${NS_DOMAIN}'. Example: ns.yourdomain.com"
+            continue
+        fi
+        if [[ "$SKIP_DNS_CHECK" == "1" ]]; then
+            break
+        fi
+        log "Checking NS & A records for ${NS_DOMAIN}..."
+        if RESOLVED_A="$(verify_dns_records "$NS_DOMAIN" "$DETECTED_IP")"; then
+            ok "DNS Verified: ${NS_DOMAIN} -> ${RESOLVED_A} (${DETECTED_IP})"
+            [[ -z "$A_DOMAIN" ]] && A_DOMAIN="$RESOLVED_A"
+            break
+        else
+            read -rp "Re-enter NS Domain [Enter], or type 'skip' to continue anyway: " RETRY_ANS
+            if [[ "${RETRY_ANS,,}" == "skip" ]]; then
+                warn "Skipping DNS check. Make sure NS & A records point to ${DETECTED_IP} before connecting."
+                break
+            fi
+        fi
+    done
 fi
+A_DOMAIN="${A_DOMAIN:-$DETECTED_IP}"
 validate_host_or_ip "$A_DOMAIN" || err "Invalid A / Host Domain or IP: ${A_DOMAIN}"
 
 SLOWDNS_PORT="${SLOWDNS_PORT:-}"
