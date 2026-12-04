@@ -680,6 +680,29 @@ def action_enforce_or_prune():
         print(f"{GREEN}Removed: {', '.join(removed)}{RESET}" if removed else f"{GREEN}No expired users found.{RESET}")
 
 
+def action_uninstall():
+    print()
+    print(box_top("UNINSTALL SLOWDNS + V2RAY (RESET VPS)", color=RED))
+    print(box_row(f"  {RED}WARNING:{RESET} {WHITE}This permanently removes Xray, dnstt-server, all users,{RESET}", color=RED))
+    print(box_row(f"  {WHITE}keys, cron jobs, sysctl tweaks, and the menu manager.{RESET}", color=RED))
+    print(box_row(f"  {GREEN}SAFE:{RESET} {SLATE}Your SSH access and SSH firewall ports will NOT be touched.{RESET}", color=RED))
+    print(box_bottom(color=RED))
+    confirm = input(f"\n  {RED}▸{RESET} Type {BOLD}UNINSTALL{RESET} to confirm (anything else cancels): ").strip()
+    if confirm != "UNINSTALL":
+        print(f"{YELLOW}Uninstall cancelled.{RESET}")
+        return
+    purge_bk = input("  Also delete /root/backups? [y/N]: ").strip().lower() == "y"
+    rm_swap = input("  Also remove 1GB /swapfile? [y/N]: ").strip().lower() == "y"
+    dis_ufw = input("  Also disable UFW firewall completely? [y/N]: ").strip().lower() == "y"
+
+    print(f"\n{YELLOW}Uninstalling everything...{RESET}")
+    steps = core.uninstall_all(purge_backups=purge_bk, remove_swap=rm_swap, disable_ufw=dis_ufw)
+    for st in steps:
+        print(f"  {GREEN}✓{RESET} {st}")
+    print(f"\n{BOLD}{GREEN}VPS reset complete! SlowDNS + V2Ray Pro Manager has been removed.{RESET}")
+    sys.exit(0)
+
+
 def _dispatch(choice):
     if choice == "1":
         action_create_user(); pause()
@@ -709,6 +732,8 @@ def _dispatch(choice):
         action_restart_services(); pause()
     elif choice == "14":
         action_enforce_or_prune(); pause()
+    elif choice == "15":
+        action_uninstall()
     elif choice == "0":
         print("Bye!")
         sys.exit(0)
@@ -729,11 +754,11 @@ def main_menu():
         print(box_cols(f"  {badge(5, RED)} {WHITE}Delete User{RESET}", f"  {badge(11, BLUE)} {WHITE}Server Info, Logs & Monitor{RESET}"))
         print(box_cols(f"  {badge(6, GREEN)} {WHITE}Live Traffic & Online{RESET}", f"  {badge(12, GREEN)} {WHITE}Backup & Restore (.tar.gz){RESET}"))
         print(box_sep(tee_top=True))
-        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart & Sync{RESET}    {SLATE}│{RESET}   {badge(14, ORANGE)} {WHITE}Enforce Quotas{RESET}    {SLATE}│{RESET}   {badge(0, RED)} {WHITE}Exit{RESET}"))
+        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}  {SLATE}│{RESET}  {badge(14, ORANGE)} {WHITE}Enforce{RESET}  {SLATE}│{RESET}  {badge(15, RED)} {RED}Uninstall{RESET}  {SLATE}│{RESET}  {badge(0, SLATE)} {WHITE}Exit{RESET}"))
         print(box_bottom())
         print(f"  {SLATE}✦{RESET} {DIM}SlowDNS + V2Ray Pro Manager{RESET}  {SLATE}│{RESET}  {BOLD}{CYAN}Script by Foridul{RESET}")
         try:
-            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-14]:{RESET} ").strip()
+            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-15]:{RESET} ").strip()
             _dispatch(choice)
         except (EOFError, KeyboardInterrupt):
             print(f"\n{YELLOW}Returned to main menu (press 0 to exit).{RESET}")
@@ -764,6 +789,11 @@ def cli():
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--quota-gb", type=float, default=0)
     p.add_argument("--delete", metavar="USERNAME")
+    p.add_argument("--uninstall", action="store_true", help="Completely uninstall SlowDNS + V2Ray and reset VPS")
+    p.add_argument("--yes", action="store_true", help="Skip interactive confirmation for --uninstall")
+    p.add_argument("--purge-backups", action="store_true", help="Also delete /root/backups during --uninstall")
+    p.add_argument("--remove-swap", action="store_true", help="Also remove /swapfile during --uninstall")
+    p.add_argument("--disable-ufw", action="store_true", help="Also disable UFW firewall during --uninstall")
     args = p.parse_args()
 
     if args.sync:
@@ -878,5 +908,17 @@ def cli():
             core.sync_xray(cfg, rem, restart=True)
             core.save_json_atomic(core.USERS_FILE, rem)
         print(f"Deleted user '{args.delete}'.")
+    elif args.uninstall:
+        if args.yes:
+            steps = core.uninstall_all(
+                purge_backups=args.purge_backups,
+                remove_swap=args.remove_swap,
+                disable_ufw=args.disable_ufw,
+            )
+            for st in steps:
+                print(f"  [OK] {st}")
+            print("Uninstall complete.")
+        else:
+            action_uninstall()
     else:
         main_menu()

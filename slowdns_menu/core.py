@@ -1,4 +1,4 @@
-"""Core system, Xray, SlowDNS, Port Manager, Boost, Auto-Reboot & Backup engine — Script by Foridul."""
+"""Core system, Xray, SlowDNS, Port Manager, Boost, Auto-Reboot, Backup & Uninstall engine — Script by Foridul."""
 
 import base64
 import contextlib
@@ -204,7 +204,6 @@ def ensure_root():
 
 @contextlib.contextmanager
 def state_lock():
-    """Re-entrant cross-process exclusive lock for /etc/slowdns-v2ray mutations."""
     global _LOCK_DEPTH
     if _LOCK_DEPTH > 0:
         _LOCK_DEPTH += 1
@@ -267,10 +266,8 @@ def get_mem_info():
                     info[parts[0].rstrip(":")] = int(parts[1]) * 1024
     except Exception:
         pass
-    mt = info.get("MemTotal", 0)
-    ma = info.get("MemAvailable", 0)
-    st = info.get("SwapTotal", 0)
-    sf = info.get("SwapFree", 0)
+    mt, ma = info.get("MemTotal", 0), info.get("MemAvailable", 0)
+    st, sf = info.get("SwapTotal", 0), info.get("SwapFree", 0)
     return max(0, mt - ma), mt, max(0, st - sf), st
 
 
@@ -457,7 +454,6 @@ def find_port_conflict(proto, port, ignore_procs=()):
 
 
 def get_ssh_ports():
-    """Detect active/configured SSH ports across Ubuntu (ssh.socket) and Debian (sshd)."""
     ports = set()
     sshd_bin = find_bin("sshd", ("/usr/sbin/sshd", "/sbin/sshd"))
     try:
@@ -633,8 +629,7 @@ def build_xray_config(cfg, users):
     vm_wp = int(cfg.get("vmess_ws_port", 10002))
     vm_tp = int(cfg.get("vmess_tcp_port", 10003))
     api_p = int(cfg.get("api_port", 10085))
-    vl_path = cfg.get("vless_ws_path", "/vless")
-    vm_path = cfg.get("vmess_ws_path", "/vmess")
+    vl_path, vm_path = cfg.get("vless_ws_path", "/vless"), cfg.get("vmess_ws_path", "/vmess")
     sniff = {"enabled": True, "destOverride": ["http", "tls", "quic"]}
     return {
         "log": {"loglevel": "warning"},
@@ -661,11 +656,7 @@ def build_xray_config(cfg, users):
             "rules": [
                 {"type": "field", "inboundTag": ["api"], "outboundTag": "api"},
                 {"type": "field", "protocol": ["bittorrent"], "outboundTag": "blocked"},
-                {
-                    "type": "field",
-                    "ip": ["0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7", "fe80::/10"],
-                    "outboundTag": "blocked",
-                },
+                {"type": "field", "ip": ["0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7", "fe80::/10"], "outboundTag": "blocked"},
             ],
         },
     }
@@ -1107,3 +1098,128 @@ def prune_expired():
         sync_xray(cfg, rem, restart=True)
         save_json_atomic(USERS_FILE, rem)
         return exp
+
+
+def _strip_bashrc_banner():
+    p = "/root/.bashrc"
+    if not os.path.exists(p):
+        return
+    try:
+        out, skip = [], False
+        for line in open(p, "r", encoding="utf-8"):
+            if "# SlowDNS + V2Ray Manager login hint" in line:
+                skip = True
+                continue
+            if skip:
+                if line.strip() == "fi":
+                    skip = False
+                continue
+            out.append(line)
+        open(p, "w", encoding="utf-8").writelines(out)
+    except Exception:
+        pass
+
+
+def uninstall_all(purge_backups=False, remove_swap=False, disable_ufw=False):
+    """Completely remove SlowDNS + V2Ray and reset VPS cleanly while preserving SSH."""
+    steps = []
+    cfg = load_config()
+    ssh_ports = get_ssh_ports()
+    sc = shutil.which("systemctl")
+
+    if sc:
+        for svc in ("dnstt-server", "xray"):
+            subprocess.run([sc, "stop", svc], capture_output=True)
+            subprocess.run([sc, "disable", svc], capture_output=True)
+        steps.append("Stopped & disabled dnstt-server and xray services")
+
+    clear_udp53_redirects()
+    steps.append("Cleared iptables UDP 53 NAT redirect rules")
+
+    if is_ufw_active():
+        dns_p, v2_p = int(cfg.get("slowdns_port", 53)), int(cfg.get("v2ray_port", 80))
+        subprocess.run(["ufw", "delete", "allow", f"{dns_p}/udp"], capture_output=True)
+        subprocess.run(["ufw", "delete", "allow", "53/udp"], capture_output=True)
+        if v2_p not in ssh_ports:
+            subprocess.run(["ufw", "delete", "allow", f"{v2_p}/tcp"], capture_output=True)
+        if disable_ufw:
+            subprocess.run(["ufw", "--force", "disable"], capture_output=True)
+            steps.append("Removed SlowDNS/V2Ray UFW rules & disabled UFW")
+        else:
+            steps.append("Removed SlowDNS/V2Ray UFW rules (SSH preserved)")
+
+    f2b = "/etc/fail2ban/jail.d/sshd.local"
+    if os.path.exists(f2b):
+        os.unlink(f2b)
+        if sc and is_service_active("fail2ban"):
+            subprocess.run([sc, "restart", "fail2ban"], capture_output=True)
+        steps.append("Removed Fail2Ban custom sshd.local drop-in")
+
+    for p in (DNSTT_SERVICE, "/etc/systemd/system/xray.service", "/etc/systemd/system/xray@.service"):
+        if os.path.exists(p) or os.path.islink(p):
+            os.unlink(p)
+    if os.path.isdir(XRAY_DROPIN_DIR):
+        shutil.rmtree(XRAY_DROPIN_DIR, ignore_errors=True)
+    if sc:
+        subprocess.run([sc, "daemon-reload"], capture_output=True)
+        subprocess.run([sc, "reset-failed"], capture_output=True)
+    steps.append("Removed systemd units & drop-ins")
+
+    nostub = "/etc/systemd/resolved.conf.d/99-slowdns-nostub.conf"
+    if os.path.exists(nostub):
+        os.unlink(nostub)
+        if sc:
+            subprocess.run([sc, "restart", "systemd-resolved"], capture_output=True)
+        steps.append("Restored systemd-resolved configuration")
+
+    if os.path.exists(SYSCTL_BOOST_FILE):
+        os.unlink(SYSCTL_BOOST_FILE)
+        if shutil.which("sysctl"):
+            subprocess.run(["sysctl", "--system"], capture_output=True)
+        steps.append("Removed kernel sysctl boost tweaks")
+
+    for p in ("/etc/cron.d/slowdns-v2ray-expiry", AUTOREBOOT_CRON, AUTOREBOOT_LOG):
+        if os.path.exists(p):
+            os.unlink(p)
+    steps.append("Removed cron jobs & auto-reboot log")
+
+    for p in (XRAY_BIN, DNSTT_BIN, "/usr/local/bin/dnstt-client", "/usr/local/bin/slowdns-menu", "/usr/local/bin/menu", "/root/install-slowdns-v2ray.sh"):
+        if os.path.exists(p) or os.path.islink(p):
+            os.unlink(p)
+    for d in ("/usr/local/etc/xray", "/usr/local/share/xray", BASE_DIR, "/usr/local/lib/slowdns-v2ray"):
+        if os.path.isdir(d):
+            shutil.rmtree(d, ignore_errors=True)
+    steps.append("Removed Xray, dnstt-server, menu, and config directories")
+
+    userdel = find_bin("userdel", ("/usr/sbin/userdel", "/sbin/userdel"))
+    for uname in ("dnstt", "xray"):
+        try:
+            pwd.getpwnam(uname)
+            subprocess.run([userdel, uname], capture_output=True)
+        except KeyError:
+            pass
+    steps.append("Removed system users (xray, dnstt)")
+
+    _strip_bashrc_banner()
+    steps.append("Cleaned /root/.bashrc login banner")
+
+    if purge_backups and os.path.isdir(BACKUP_DIR):
+        shutil.rmtree(BACKUP_DIR, ignore_errors=True)
+        steps.append(f"Removed backups directory ({BACKUP_DIR})")
+
+    if remove_swap and os.path.exists("/swapfile"):
+        subprocess.run([find_bin("swapoff", ("/usr/sbin/swapoff", "/sbin/swapoff")), "/swapfile"], capture_output=True)
+        try:
+            os.unlink("/swapfile")
+        except OSError:
+            pass
+        if os.path.exists("/etc/fstab"):
+            try:
+                open("/etc/fstab", "w", encoding="utf-8").writelines(
+                    l for l in open("/etc/fstab", encoding="utf-8") if not l.startswith("/swapfile ")
+                )
+            except Exception:
+                pass
+        steps.append("Disabled & removed /swapfile")
+
+    return steps
